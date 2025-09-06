@@ -1,0 +1,78 @@
+-- جدول الطلبات المعزز
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_number VARCHAR(20) UNIQUE NOT NULL,
+  user_id INT,
+  guest_token VARCHAR(100),
+  status ENUM('pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded') DEFAULT 'pending',
+  payment_status ENUM('pending', 'paid', 'partially_paid', 'refunded', 'failed') DEFAULT 'pending',
+  payment_method VARCHAR(50),
+  subtotal DECIMAL(12, 2) NOT NULL,
+  discount_total DECIMAL(12, 2) DEFAULT 0.00,
+  tax_total DECIMAL(12, 2) DEFAULT 0.00,
+  shipping_total DECIMAL(12, 2) DEFAULT 0.00,
+  total DECIMAL(12, 2) NOT NULL,
+  currency VARCHAR(3) DEFAULT 'SAR',
+  notes TEXT,
+  ip_address VARCHAR(45),
+  device_type VARCHAR(50),
+  billing_address_id INT,
+  shipping_address_id INT,
+  shipping_method VARCHAR(100),
+  tracking_number VARCHAR(100),
+  estimated_delivery DATE,
+  cancelled_at DATETIME,
+  cancelled_reason TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_order_number (order_number),
+  INDEX idx_user (user_id),
+  INDEX idx_status (status),
+  INDEX idx_created (created_at)
+);
+
+-- نظام عناصر الطلب المتقدم
+CREATE TABLE order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT,
+  variant_id INT,
+  product_name VARCHAR(255) NOT NULL,
+  variant_options TEXT,
+  price DECIMAL(12, 2) NOT NULL,
+  compare_price DECIMAL(12, 2),
+  quantity INT NOT NULL DEFAULT 1,
+  total DECIMAL(12, 2) NOT NULL,
+  image_url VARCHAR(255),
+  weight DECIMAL(8, 2),
+  tax_amount DECIMAL(12, 2) DEFAULT 0.00,
+  refunded_quantity INT DEFAULT 0,
+  refunded_amount DECIMAL(12, 2) DEFAULT 0.00,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
+  FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE SET NULL
+);
+
+-- نظام إدارة العناوين المتكامل
+CREATE TABLE addresses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  type ENUM('billing', 'shipping') NOT NULL,
+  first_name VARCHAR(50) NOT NULL,
+  last_name VARCHAR(50) NOT NULL,
+  company VARCHAR(100),
+  address1 VARCHAR(255) NOT NULL,
+  address2 VARCHAR(255),
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(100),
+  postal_code VARCHAR(20) NOT NULL,
+  country VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  is_default BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_user (user_id)
+);
